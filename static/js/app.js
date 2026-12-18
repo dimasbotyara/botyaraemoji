@@ -57,10 +57,13 @@
         rosepine:  { gold:'#f6c177', rose:'#ebbcba', iris:'#c4a7e7', foam:'#9ccfd8', pine:'#31748f', love:'#eb6f92', subtle:'#908caa', text:'#e0def4' },
     };
 
+    const THEMES = Object.keys(THEME_ACCENTS);
+    const LANGS = ['en', 'ru'];
+
     // Translations
     const I18N = {
         en: {
-            search_placeholder: 'Search emojis...',
+            search_placeholder: 'Search by name, tag or slang…',
             recent: 'Recent',
             no_recent: 'No recent emojis yet. Click an emoji to copy it!',
             copied: 'Copied!',
@@ -69,10 +72,20 @@
             theme: 'Theme',
             accent_color: 'Accent Color',
             no_results: 'No emojis found',
-            no_results_hint: 'Try a different search',
+            no_results_hint: 'Try a different word — English and Russian both work',
+            search_results_title: 'Search results',
+            searching: 'Searching…',
+            search_results_count: '{total} found',
+            search_partial: 'Showing the first {shown} of {total}',
+            load_error: 'Could not load the emoji catalog',
+            retry: 'Retry',
+            clear_search: 'Clear search',
+            open_settings: 'Open settings',
+            close_settings: 'Close settings',
+            emoji_label: 'Copy {name}',
         },
         ru: {
-            search_placeholder: 'Поиск эмодзи...',
+            search_placeholder: 'Поиск по названию, тегу или сленгу…',
             recent: 'Недавние',
             no_recent: 'Пока нет недавних эмодзи. Нажмите на эмодзи, чтобы скопировать!',
             copied: 'Скопировано!',
@@ -81,96 +94,65 @@
             theme: 'Тема',
             accent_color: 'Цвет акцента',
             no_results: 'Эмодзи не найдены',
-            no_results_hint: 'Попробуйте другой запрос',
+            no_results_hint: 'Попробуйте другое слово — английский и русский оба работают',
+            search_results_title: 'Результаты поиска',
+            searching: 'Ищу…',
+            search_results_count: 'Найдено: {total}',
+            search_partial: 'Показаны первые {shown} из {total}',
+            load_error: 'Не удалось загрузить каталог эмодзи',
+            retry: 'Повторить',
+            clear_search: 'Очистить поиск',
+            open_settings: 'Открыть настройки',
+            close_settings: 'Закрыть настройки',
+            emoji_label: 'Скопировать {name}',
         }
     };
 
-    // Simple emoji name mapping for search
-    const EMOJI_SEARCH_NAMES = {
-        '😀':'grinning face улыбка радость','😃':'smiley face счастье','😄':'smile улыбка',
-        '😁':'grin ухмылка','😆':'laughing смех','😅':'sweat smile пот нервный смех',
-        '🤣':'rofl ржу','😂':'joy слёзы радости','🙂':'slightly smiling легкая улыбка',
-        '🙃':'upside down перевернутый','😉':'wink подмигивание','😊':'blush румянец',
-        '😇':'innocent ангел','🥰':'love hearts любовь','😍':'heart eyes влюблённый',
-        '🤩':'star struck звёздные глаза','😘':'kissing heart поцелуй','😗':'kiss поцелуй',
-        '😚':'kissing closed eyes поцелуй','😙':'kissing smiling eyes поцелуй',
-        '😋':'yummy вкусно','😛':'tongue язык','😜':'wink tongue подмигивание язык',
-        '🤪':'zany crazy сумасшедший','😝':'squinting tongue язык','🤑':'money деньги',
-        '🤗':'hugging обнимашки','🤔':'thinking думаю','🤐':'zipper mouth замок рот',
-        '😐':'neutral нейтральный','😑':'expressionless безразличный',
-        '😶':'no mouth без рта молчание','😏':'smirk ухмылка','😒':'unamused недовольный',
-        '🙄':'eye roll закатить глаза','😬':'grimacing гримаса','🤥':'lying врун',
-        '😌':'relieved облегчение','😔':'pensive задумчивый','😪':'sleepy сонный',
-        '🤤':'drooling слюни','😴':'sleeping спит','😷':'mask маска',
-        '🤒':'thermometer температура болезнь','🤕':'bandage бинт травма',
-        '🤢':'nauseated тошнота','🤮':'vomiting рвота','🤧':'sneezing чих',
-        '🥵':'hot жарко','🥶':'cold холодно','🥴':'woozy пьяный',
-        '😵':'dizzy головокружение','🤯':'exploding head взрыв мозга',
-        '🤠':'cowboy ковбой','🥳':'party вечеринка','🥸':'disguised маскировка',
-        '😎':'sunglasses крутой','🤓':'nerd ботаник','🧐':'monocle монокль',
-        '😕':'confused озадаченный','😟':'worried обеспокоенный','🙁':'frowning хмурый',
-        '😮':'open mouth рот открыт','😯':'hushed удивлённый','😲':'astonished поражён',
-        '😳':'flushed покрасневший','🥺':'pleading просящий','🥹':'holding back tears слёзы',
-        '😨':'fearful страх','😰':'anxious тревога','😥':'sad грусть',
-        '😢':'cry плач','😭':'sobbing рыдание','😱':'scream крик',
-        '😤':'steam from nose злость','😡':'angry злой','😠':'mad сердитый',
-        '🤬':'cursing ругань','😈':'devil devil дьявол','👿':'imp бес',
-        '💀':'skull череп','☠️':'skull crossbones пират','💩':'poop какашка',
-        '🤡':'clown клоун','👻':'ghost привидение','👽':'alien инопланетянин',
-        '👾':'alien monster пришелец','🤖':'robot робот',
-        '❤️':'red heart красное сердце','🧡':'orange heart оранжевое сердце',
-        '💛':'yellow heart жёлтое сердце','💚':'green heart зелёное сердце',
-        '💙':'blue heart голубое сердце','💜':'purple heart фиолетовое сердце',
-        '🖤':'black heart чёрное сердце','🤍':'white heart белое сердце',
-        '🤎':'brown heart коричневое сердце','💔':'broken heart разбитое сердце',
-        '👍':'thumbs up палец вверх класс','👎':'thumbs down палец вниз',
-        '👋':'wave привет махать','✋':'hand рука стоп','🖐️':'hand spread пальцы',
-        '🤝':'handshake рукопожатие','🙏':'pray молитва пожалуйста',
-        '👏':'clap хлопать','💪':'muscle мышца сила','👀':'eyes глаза',
-        '🔥':'fire огонь','💧':'water вода','⭐':'star звезда',
-        '🌈':'rainbow радуга','☀️':'sun солнце','🌙':'moon луна',
-        '❄️':'snowflake снежинка','🌊':'wave волна','🍎':'apple яблоко',
-        '🍕':'pizza пицца','🍔':'burger бургер','🎉':'party popper конфетти',
-        '🎊':'confetti ball праздник','🎈':'balloon шарик','🎁':'gift подарок',
-        '🏆':'trophy трофей','⚽':'soccer football футбол','🏀':'basketball баскетбол',
-        '✈️':'airplane самолёт','🚗':'car машина','🏠':'house дом',
-        '💻':'computer компьютер','📱':'phone телефон','🔑':'key ключ',
-        '🔒':'lock замок','✅':'check mark галочка','❌':'cross mark крест',
-        '⚡':'lightning молния','💡':'light bulb лампочка','🔔':'bell колокол',
-        '🎵':'music note музыка','🎶':'musical notes ноты','📷':'camera камера',
-        '🐶':'dog собака','🐱':'cat кошка','🐻':'bear медведь',
-        '🦊':'fox лиса','🐸':'frog лягушка','🦋':'butterfly бабочка',
-        '🌸':'cherry blossom сакура','🌹':'rose роза','🌻':'sunflower подсолнух',
-        '🏁':'checkered flag финиш','🚩':'red flag флаг',
-        '🇷🇺':'russia россия','🇺🇸':'usa сша америка','🇬🇧':'uk великобритания',
-        '🇩🇪':'germany германия','🇫🇷':'france франция','🇯🇵':'japan япония',
-        '🇨🇳':'china китай','🇰🇷':'korea корея','🇧🇷':'brazil бразилия',
-        '🇺🇦':'ukraine украина','🇮🇹':'italy италия','🇪🇸':'spain испания',
-    };
+    const t = (key, fallback) => (I18N[state.lang] || I18N.en)[key] || fallback || key;
+
+    const SEARCH_LIMIT = 240;
+    const SEARCH_DEBOUNCE_MS = 120;
+    const MAX_RECENT = 32;
+    const REDUCED_MOTION = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        : false;
 
     /* ================================================
        STATE
        ================================================ */
-    let state = {
+
+    const state = {
         lang: 'en',
         theme: 'mocha',
         accent: 'green',
         recent: [],
         emojiData: [],
+        emojiSet: new Set(),
+        searchQuery: '',
+        searchActive: false,
     };
 
-    const MAX_RECENT = 32;
     let toastTimeout = null;
     let saveTimeout = null;
+    let settingsDirty = false;
+    let searchTimer = null;
+    let searchController = null;
+    let searchSeq = 0;
+    let composing = false;
+    let savedScrollY = 0;
+    let scrollRAF = null;
+    const metrics = { header: 0, search: 0, tabs: 0 };
 
     /* ================================================
        DOM ELEMENTS
        ================================================ */
+
     const $ = (sel) => document.querySelector(sel);
-    const $$ = (sel) => document.querySelectorAll(sel);
 
     const els = {
         html: $('html'),
+        header: $('.header'),
+        searchWrap: $('.search-wrap'),
         searchInput: $('#searchInput'),
         searchClear: $('#searchClear'),
         categoryTabs: $('#categoryTabs'),
@@ -185,11 +167,17 @@
         themeGrid: $('#themeGrid'),
         accentGrid: $('#accentGrid'),
         recentGrid: $('#grid-recent'),
+        recentSection: $('#section-recent'),
+        searchSection: $('#section-search'),
+        searchTitle: $('#searchTitle'),
+        searchGrid: $('#grid-search'),
+        searchStatus: $('#searchStatus'),
     };
 
     /* ================================================
        INITIALIZATION
        ================================================ */
+
     async function init() {
         detectLanguage();
         await loadSettings();
@@ -200,67 +188,130 @@
         buildEmojiSections();
         renderRecent();
         bindEvents();
+        syncStickyMetrics();
     }
 
     function detectLanguage() {
-        const nav = navigator.language || navigator.userLanguage || 'en';
-        state.lang = nav.startsWith('ru') ? 'ru' : 'en';
+        const nav = navigator.languages && navigator.languages[0]
+            ? navigator.languages[0]
+            : (navigator.language || 'en');
+        state.lang = String(nav).toLowerCase().startsWith('ru') ? 'ru' : 'en';
     }
 
     /* ================================================
        API CALLS
        ================================================ */
+
     async function loadSettings() {
         try {
-            const resp = await fetch('/api/settings');
+            const resp = await fetch('/api/settings', { headers: { Accept: 'application/json' } });
+            if (!resp.ok) return;
             const data = await resp.json();
-            if (data && Object.keys(data).length > 0) {
-                if (data.lang) state.lang = data.lang;
-                if (data.theme) state.theme = data.theme;
-                if (data.accent) state.accent = data.accent;
-                if (data.recent) state.recent = data.recent;
+            if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+
+            if (typeof data.lang === 'string' && LANGS.includes(data.lang)) state.lang = data.lang;
+            if (typeof data.theme === 'string' && THEMES.includes(data.theme)) state.theme = data.theme;
+            if (typeof data.accent === 'string' && /^[a-z][a-z-]{0,19}$/.test(data.accent)) {
+                state.accent = data.accent;
+            }
+            if (Array.isArray(data.recent)) {
+                state.recent = data.recent
+                    .filter((item) => typeof item === 'string' && item.length > 0 && item.length <= 32)
+                    .filter((item, index, list) => list.indexOf(item) === index)
+                    .slice(0, MAX_RECENT);
             }
         } catch (e) {
             console.warn('Could not load settings:', e);
         }
     }
 
+    function settingsPayload() {
+        return {
+            lang: state.lang,
+            theme: state.theme,
+            accent: state.accent,
+            recent: state.recent,
+        };
+    }
+
     function saveSettings() {
+        settingsDirty = true;
         clearTimeout(saveTimeout);
-        saveTimeout = setTimeout(() => {
-            fetch('/api/settings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    lang: state.lang,
-                    theme: state.theme,
-                    accent: state.accent,
-                    recent: state.recent,
-                })
-            }).catch(e => console.warn('Could not save settings:', e));
-        }, 300);
+        saveTimeout = setTimeout(sendSettings, 300);
+    }
+
+    function sendSettings() {
+        clearTimeout(saveTimeout);
+        if (!settingsDirty) return;
+        settingsDirty = false;
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settingsPayload()),
+            keepalive: true,
+        }).catch((e) => console.warn('Could not save settings:', e));
+    }
+
+    // Flush pending settings when the tab goes away.
+    function flushSettings() {
+        if (!settingsDirty) return;
+        const body = JSON.stringify(settingsPayload());
+        settingsDirty = false;
+        if (navigator.sendBeacon) {
+            const blob = new Blob([body], { type: 'application/json' });
+            if (navigator.sendBeacon('/api/settings', blob)) return;
+        }
+        sendSettings();
     }
 
     async function loadEmojis() {
         try {
-            const resp = await fetch('/api/emojis');
-            state.emojiData = await resp.json();
+            const resp = await fetch('/api/emojis', { headers: { Accept: 'application/json' } });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            if (!Array.isArray(data)) throw new Error('Unexpected payload');
+            state.emojiData = data;
+            state.emojiSet = new Set();
+            data.forEach((cat) => {
+                (cat.emojis || []).forEach((emoji) => state.emojiSet.add(emoji));
+            });
+            // Drop recents that are no longer part of the catalog.
+            state.recent = state.recent.filter((emoji) => state.emojiSet.has(emoji));
         } catch (e) {
             console.error('Could not load emojis:', e);
             state.emojiData = [];
+            state.emojiSet = new Set();
+            showLoadError();
         }
+    }
+
+    function showLoadError() {
+        els.mainContent.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'empty-state';
+        const text = document.createElement('p');
+        text.textContent = t('load_error');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'option-btn';
+        retry.style.marginTop = '12px';
+        retry.textContent = t('retry');
+        retry.addEventListener('click', () => window.location.reload());
+        wrap.append(text, retry);
+        els.mainContent.appendChild(wrap);
     }
 
     /* ================================================
        THEME & LANGUAGE
        ================================================ */
+
     function applyTheme() {
         els.html.setAttribute('data-theme', state.theme);
 
         // Validate accent is available for this theme
-        const available = THEME_ACCENTS[state.theme] || [];
+        const available = THEME_ACCENTS[state.theme] || ['green'];
         if (!available.includes(state.accent)) {
-            state.accent = DEFAULT_ACCENTS[state.theme] || available[0] || 'green';
+            state.accent = DEFAULT_ACCENTS[state.theme] || available[0];
         }
         els.html.setAttribute('data-accent', state.accent);
 
@@ -270,51 +321,106 @@
 
     function applyLanguage() {
         document.documentElement.lang = state.lang;
-        const t = I18N[state.lang] || I18N.en;
 
-        $$('[data-i18n]').forEach(el => {
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
-            if (t[key]) el.textContent = t[key];
+            const value = t(key, '');
+            if (value) el.textContent = value;
         });
-        $$('[data-i18n-placeholder]').forEach(el => {
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
             const key = el.getAttribute('data-i18n-placeholder');
-            if (t[key]) el.placeholder = t[key];
+            const value = t(key, '');
+            if (value) el.placeholder = value;
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria');
+            const value = t(key, '');
+            if (value) el.setAttribute('aria-label', value);
         });
 
-        // Update section titles with category names
-        state.emojiData.forEach(cat => {
-            const titleEl = $(`#section-${cat.id} .section-title`);
-            if (titleEl) {
-                titleEl.textContent = state.lang === 'ru' ? cat.name_ru : cat.name_en;
-            }
+        // Section titles follow the language.
+        state.emojiData.forEach((cat) => {
+            const section = document.getElementById(`section-${cat.id}`);
+            if (!section) return;
+            const titleEl = section.querySelector('.section-title');
+            if (titleEl) titleEl.textContent = state.lang === 'ru' ? cat.name_ru : cat.name_en;
         });
 
         updateLangButtons();
+        updateSectionTitles();
+        renderRecent();
+
+        // Keep the current search in sync with the new language.
+        if (state.searchActive) runSearch(state.searchQuery);
+    }
+
+    function updateSectionTitles() {
+        document.querySelectorAll('.tab-btn[data-category]').forEach((btn) => {
+            const id = btn.getAttribute('data-category');
+            if (id === 'recent') {
+                btn.title = t('recent');
+                return;
+            }
+            const cat = state.emojiData.find((item) => item.id === id);
+            if (cat) btn.title = state.lang === 'ru' ? cat.name_ru : cat.name_en;
+        });
+    }
+
+    /* ================================================
+       STICKY LAYOUT METRICS
+       ================================================ */
+
+    function syncStickyMetrics() {
+        metrics.header = els.header ? els.header.offsetHeight : 0;
+        metrics.search = els.searchWrap ? els.searchWrap.offsetHeight : 0;
+        metrics.tabs = els.categoryTabs ? els.categoryTabs.offsetHeight : 0;
+
+        const root = document.documentElement.style;
+        root.setProperty('--header-h', `${metrics.header}px`);
+        root.setProperty('--search-h', `${metrics.search}px`);
+        root.setProperty('--tabs-h', `${metrics.tabs}px`);
+    }
+
+    // Everything sticky above the emoji grid: header + search + category tabs.
+    function stickyOffset() {
+        return metrics.header + metrics.search + metrics.tabs;
     }
 
     /* ================================================
        BUILD UI
        ================================================ */
-    function buildCategoryTabs() {
-        // Keep the "recent" tab, add category tabs
-        const existing = els.categoryTabs.querySelectorAll('[data-category]:not([data-category="recent"])');
-        existing.forEach(el => el.remove());
 
-        state.emojiData.forEach(cat => {
+    function buildCategoryTabs() {
+        const currentActive = els.categoryTabs.querySelector('.tab-btn.active');
+        const activeId = currentActive
+            ? (currentActive.getAttribute('data-category') || 'recent')
+            : 'recent';
+
+        els.categoryTabs.querySelectorAll('[data-category]:not([data-category="recent"])')
+            .forEach((el) => el.remove());
+
+        state.emojiData.forEach((cat) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'tab-btn';
             btn.setAttribute('data-category', cat.id);
             btn.title = state.lang === 'ru' ? cat.name_ru : cat.name_en;
+            btn.setAttribute('aria-label', btn.title);
             btn.textContent = cat.icon;
             els.categoryTabs.appendChild(btn);
         });
+
+        const restore = els.categoryTabs.querySelector(`.tab-btn[data-category="${activeId}"]`);
+        if (restore) restore.classList.add('active');
     }
 
     function buildEmojiSections() {
-        // Remove any old non-recent sections
-        els.mainContent.querySelectorAll('.emoji-section:not(#section-recent)').forEach(el => el.remove());
+        els.mainContent.querySelectorAll('.emoji-section:not(#section-recent):not(#section-search)')
+            .forEach((el) => el.remove());
 
-        state.emojiData.forEach(cat => {
+        const searchSection = els.searchSection;
+
+        state.emojiData.forEach((cat) => {
             const section = document.createElement('section');
             section.className = 'emoji-section';
             section.id = `section-${cat.id}`;
@@ -327,46 +433,80 @@
             grid.className = 'emoji-grid';
             grid.id = `grid-${cat.id}`;
 
-            cat.emojis.forEach(emoji => {
+            const seen = new Set();
+            (cat.emojis || []).forEach((emoji) => {
+                if (seen.has(emoji)) return;
+                seen.add(emoji);
                 grid.appendChild(createEmojiButton(emoji));
             });
 
-            section.appendChild(title);
-            section.appendChild(grid);
+            section.append(title, grid);
             els.mainContent.appendChild(section);
         });
+
+        // Keep the search section at the bottom of the container (hidden).
+        if (searchSection && searchSection.parentNode === els.mainContent) {
+            els.mainContent.appendChild(searchSection);
+        }
     }
 
-    function createEmojiButton(emoji) {
+    function createEmojiButton(emoji, label) {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'emoji-btn';
         btn.textContent = emoji;
         btn.setAttribute('data-emoji', emoji);
-        btn.setAttribute('aria-label', emoji);
+        btn.setAttribute('aria-label', label ? t('emoji_label').replace('{name}', label) : emoji);
+        if (label) btn.title = label;
+        return btn;
+    }
+
+    function createSearchResultButton(result) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-btn emoji-result';
+        btn.setAttribute('data-emoji', result.emoji);
+        btn.title = result.name || result.emoji;
+        btn.setAttribute('aria-label', result.name
+            ? t('emoji_label').replace('{name}', result.name)
+            : result.emoji);
+
+        const glyph = document.createElement('span');
+        glyph.className = 'emoji-glyph';
+        glyph.setAttribute('aria-hidden', 'true');
+        glyph.textContent = result.emoji;
+
+        const label = document.createElement('span');
+        label.className = 'emoji-label';
+        label.textContent = result.name || '';
+
+        btn.append(glyph, label);
         return btn;
     }
 
     /* ================================================
        RECENT EMOJIS
        ================================================ */
+
     function renderRecent() {
-        const t = I18N[state.lang] || I18N.en;
+        if (!els.recentGrid) return;
         els.recentGrid.innerHTML = '';
         if (state.recent.length === 0) {
             const emptyDiv = document.createElement('div');
             emptyDiv.className = 'empty-state';
             emptyDiv.setAttribute('data-i18n', 'no_recent');
-            emptyDiv.textContent = t.no_recent;
+            emptyDiv.textContent = t('no_recent');
             els.recentGrid.appendChild(emptyDiv);
         } else {
-            state.recent.forEach(emoji => {
+            state.recent.forEach((emoji) => {
                 els.recentGrid.appendChild(createEmojiButton(emoji));
             });
         }
+        if (state.searchActive) els.recentSection.classList.add('hidden');
     }
 
     function addToRecent(emoji) {
-        state.recent = state.recent.filter(e => e !== emoji);
+        state.recent = state.recent.filter((item) => item !== emoji);
         state.recent.unshift(emoji);
         if (state.recent.length > MAX_RECENT) {
             state.recent = state.recent.slice(0, MAX_RECENT);
@@ -378,20 +518,17 @@
     /* ================================================
        COPY & TOAST
        ================================================ */
+
     async function copyEmoji(emoji, btnElement) {
+        let copied = false;
         try {
             await navigator.clipboard.writeText(emoji);
-        } catch {
-            // Fallback
-            const ta = document.createElement('textarea');
-            ta.value = emoji;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+            copied = true;
+        } catch (e) {
+            copied = legacyCopy(emoji);
         }
+
+        if (!copied) return;
 
         addToRecent(emoji);
         showToast(emoji);
@@ -399,6 +536,25 @@
         if (btnElement) {
             btnElement.classList.add('copied');
             setTimeout(() => btnElement.classList.remove('copied'), 400);
+        }
+    }
+
+    function legacyCopy(text) {
+        try {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            return ok;
+        } catch (e) {
+            console.warn('Copy failed:', e);
+            return false;
         }
     }
 
@@ -415,170 +571,261 @@
     /* ================================================
        SEARCH
        ================================================ */
-    function handleSearch(query) {
-        const q = query.trim().toLowerCase();
 
-        if (!q) {
-            clearSearch();
+    function onSearchInput(value) {
+        if (composing) return;
+        state.searchQuery = value;
+        els.searchClear.classList.toggle('hidden', value.length === 0);
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => runSearch(value), SEARCH_DEBOUNCE_MS);
+    }
+
+    function runSearch(rawQuery) {
+        const query = String(rawQuery || '').trim();
+        state.searchQuery = rawQuery;
+
+        if (!query) {
+            resetSearchView();
             return;
         }
 
-        els.searchClear.classList.remove('hidden');
+        enterSearchView();
 
-        // Show all sections but filter emojis
-        let totalFound = 0;
+        if (searchController) searchController.abort();
+        const controller = new AbortController();
+        searchController = controller;
+        const seq = ++searchSeq;
 
-        // Hide recent during search
-        const recentSection = $('#section-recent');
-        recentSection.style.display = 'none';
-
-        state.emojiData.forEach(cat => {
-            const section = $(`#section-${cat.id}`);
-            const grid = $(`#grid-${cat.id}`);
-            grid.innerHTML = '';
-
-            let found = 0;
-            cat.emojis.forEach(emoji => {
-                const searchStr = (EMOJI_SEARCH_NAMES[emoji] || '').toLowerCase();
-                if (emoji.includes(q) || searchStr.includes(q)) {
-                    grid.appendChild(createEmojiButton(emoji));
-                    found++;
-                }
-            });
-
-            if (found === 0) {
-                section.style.display = 'none';
-            } else {
-                section.style.display = '';
-            }
-            totalFound += found;
-        });
-
-        // Show no results message
-        if (totalFound === 0) {
-            showNoResults();
-        } else {
-            hideNoResults();
+        if (!els.searchGrid.childElementCount) {
+            setSearchStatus(t('searching'));
         }
 
-        // Deactivate category tabs during search
-        $$('.tab-btn').forEach(b => b.classList.remove('active'));
+        const url = `/api/search?q=${encodeURIComponent(query)}`
+            + `&lang=${encodeURIComponent(state.lang)}&limit=${SEARCH_LIMIT}`;
+
+        fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } })
+            .then((resp) => {
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                return resp.json();
+            })
+            .then((data) => {
+                if (seq !== searchSeq) return;
+                renderSearchResults(data, query);
+            })
+            .catch((err) => {
+                if (err && err.name === 'AbortError') return;
+                if (seq !== searchSeq) return;
+                console.warn('Search failed:', err);
+                renderSearchError(query);
+            });
     }
 
-    function clearSearch() {
+    function enterSearchView() {
+        if (!state.searchActive) {
+            savedScrollY = window.scrollY;
+            state.searchActive = true;
+        }
+        els.recentSection.classList.add('hidden');
+        state.emojiData.forEach((cat) => {
+            const section = document.getElementById(`section-${cat.id}`);
+            if (section) section.classList.add('hidden');
+        });
+        els.searchSection.classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+
+        if (window.scrollY > stickyOffset()) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+    }
+
+    function resetSearchView() {
+        if (state.searchActive) {
+            state.searchActive = false;
+            window.scrollTo({ top: savedScrollY, behavior: 'auto' });
+        }
+        state.searchQuery = '';
+        els.searchSection.classList.add('hidden');
+        els.recentSection.classList.remove('hidden');
+        state.emojiData.forEach((cat) => {
+            const section = document.getElementById(`section-${cat.id}`);
+            if (section) section.classList.remove('hidden');
+        });
+        setSearchStatus('');
+        els.searchGrid.innerHTML = '';
+        activateTab('recent', { scroll: false });
+    }
+
+    function renderSearchResults(data, query) {
+        const results = Array.isArray(data.results) ? data.results : [];
+        const total = typeof data.total === 'number' ? data.total : results.length;
+
+        els.searchGrid.innerHTML = '';
+        els.searchTitle.textContent = `${t('search_results_title')} · «${query}»`;
+
+        if (results.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'no-results';
+            const emoji = document.createElement('span');
+            emoji.className = 'no-results-emoji';
+            emoji.textContent = '🔍';
+            const text = document.createElement('span');
+            text.className = 'no-results-text';
+            text.textContent = t('no_results');
+            const hint = document.createElement('small');
+            hint.textContent = t('no_results_hint');
+            text.appendChild(document.createElement('br'));
+            text.appendChild(hint);
+            empty.append(emoji, text);
+            els.searchGrid.appendChild(empty);
+            setSearchStatus('');
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        results.forEach((result) => fragment.appendChild(createSearchResultButton(result)));
+        els.searchGrid.appendChild(fragment);
+
+        if (data.truncated) {
+            setSearchStatus(t('search_partial')
+                .replace('{shown}', String(results.length))
+                .replace('{total}', String(total)));
+        } else {
+            setSearchStatus(t('search_results_count').replace('{total}', String(total)));
+        }
+    }
+
+    function renderSearchError(query) {
+        els.searchGrid.innerHTML = '';
+        els.searchTitle.textContent = `${t('search_results_title')} · «${query}»`;
+        const empty = document.createElement('div');
+        empty.className = 'no-results';
+        empty.textContent = t('load_error');
+        els.searchGrid.appendChild(empty);
+        setSearchStatus('');
+    }
+
+    function setSearchStatus(text) {
+        if (!text) {
+            els.searchStatus.textContent = '';
+            els.searchStatus.classList.add('hidden');
+            return;
+        }
+        els.searchStatus.textContent = text;
+        els.searchStatus.classList.remove('hidden');
+    }
+
+    function clearSearch(focusInput) {
+        clearTimeout(searchTimer);
+        if (searchController) {
+            searchController.abort();
+            searchController = null;
+        }
+        searchSeq++;
         els.searchInput.value = '';
         els.searchClear.classList.add('hidden');
-        hideNoResults();
-
-        // Restore all sections
-        const recentSection = $('#section-recent');
-        recentSection.style.display = '';
-
-        state.emojiData.forEach(cat => {
-            const section = $(`#section-${cat.id}`);
-            const grid = $(`#grid-${cat.id}`);
-            section.style.display = '';
-            grid.innerHTML = '';
-            cat.emojis.forEach(emoji => {
-                grid.appendChild(createEmojiButton(emoji));
-            });
-        });
-
-        // Reactivate the first tab
-        activateTab('recent');
-    }
-
-    function showNoResults() {
-        hideNoResults();
-        const t = I18N[state.lang] || I18N.en;
-        const div = document.createElement('div');
-        div.className = 'no-results';
-        div.id = 'noResults';
-        div.innerHTML = `
-            <span class="no-results-emoji">🔍</span>
-            <span class="no-results-text">${t.no_results}<br><small>${t.no_results_hint}</small></span>
-        `;
-        els.mainContent.appendChild(div);
-    }
-
-    function hideNoResults() {
-        const el = $('#noResults');
-        if (el) el.remove();
+        resetSearchView();
+        if (focusInput) els.searchInput.focus();
     }
 
     /* ================================================
        CATEGORY NAVIGATION
        ================================================ */
-    function activateTab(categoryId) {
-        $$('.tab-btn').forEach(b => b.classList.remove('active'));
-        const btn = $(`.tab-btn[data-category="${categoryId}"]`);
-        if (btn) btn.classList.add('active');
 
-        const section = $(`#section-${categoryId}`);
-        if (section) {
-            const headerHeight = 170;
-            const y = section.getBoundingClientRect().top + window.scrollY - headerHeight;
-            window.scrollTo({ top: y, behavior: 'smooth' });
+    function activateTab(categoryId, options) {
+        const opts = options || {};
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        const btn = document.querySelector(`.tab-btn[data-category="${categoryId}"]`);
+        if (btn) {
+            btn.classList.add('active');
+            scrollTabIntoView(btn);
         }
+
+        if (opts.scroll === false) return;
+
+        const section = document.getElementById(`section-${categoryId}`);
+        if (!section) return;
+        const y = section.getBoundingClientRect().top + window.scrollY - stickyOffset() - 4;
+        window.scrollTo({ top: Math.max(0, y), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
     }
 
-    // Update active tab on scroll
-    function updateActiveTabOnScroll() {
-        if (els.searchInput.value.trim()) return;
+    function scrollTabIntoView(btn) {
+        const strip = els.categoryTabs;
+        if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+        const stripRect = strip.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const target = strip.scrollLeft + (btnRect.left - stripRect.left)
+            - (strip.clientWidth - btnRect.width) / 2;
+        strip.scrollTo({
+            left: Math.max(0, target),
+            behavior: REDUCED_MOTION ? 'auto' : 'smooth',
+        });
+    }
 
-        const headerHeight = 180;
+    let lastActiveTab = null;
+
+    // Update the active tab while scrolling (one smooth update per change).
+    function updateActiveTabOnScroll() {
+        if (state.searchActive || state.searchQuery.trim()) return;
+
+        const threshold = stickyOffset() + 12;
         let activeId = 'recent';
 
-        const allSections = ['recent', ...state.emojiData.map(c => c.id)];
+        const allSections = ['recent', ...state.emojiData.map((cat) => cat.id)];
         for (const id of allSections) {
-            const section = $(`#section-${id}`);
-            if (section) {
-                const rect = section.getBoundingClientRect();
-                if (rect.top <= headerHeight + 10) {
-                    activeId = id;
-                }
-            }
+            const section = document.getElementById(`section-${id}`);
+            if (!section || section.classList.contains('hidden')) continue;
+            if (section.getBoundingClientRect().top <= threshold) activeId = id;
         }
 
-        $$('.tab-btn').forEach(b => b.classList.remove('active'));
-        const btn = $(`.tab-btn[data-category="${activeId}"]`);
-        if (btn) btn.classList.add('active');
+        if (activeId === lastActiveTab) return;
+        lastActiveTab = activeId;
 
-        // Scroll tab into view
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        const btn = document.querySelector(`.tab-btn[data-category="${activeId}"]`);
         if (btn) {
-            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            btn.classList.add('active');
+            scrollTabIntoView(btn);
         }
     }
 
     /* ================================================
        SETTINGS PANEL
        ================================================ */
+
     function openSettings() {
         els.settingsOverlay.classList.remove('hidden');
         requestAnimationFrame(() => {
             els.settingsOverlay.classList.add('visible');
         });
+        els.settingsToggle.setAttribute('aria-expanded', 'true');
         updateThemeButtons();
         updateAccentPalette();
         updateLangButtons();
+        els.settingsClose.focus();
     }
 
     function closeSettings() {
         els.settingsOverlay.classList.remove('visible');
+        els.settingsToggle.setAttribute('aria-expanded', 'false');
         setTimeout(() => {
             els.settingsOverlay.classList.add('hidden');
         }, 350);
+        els.settingsToggle.focus();
     }
 
     function updateLangButtons() {
-        $$('#langOptions .option-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-lang') === state.lang);
+        document.querySelectorAll('#langOptions .option-btn').forEach((btn) => {
+            const active = btn.getAttribute('data-lang') === state.lang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
     }
 
     function updateThemeButtons() {
-        $$('.theme-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-theme') === state.theme);
+        document.querySelectorAll('.theme-btn').forEach((btn) => {
+            const active = btn.getAttribute('data-theme') === state.theme;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
     }
 
@@ -587,13 +834,17 @@
         const accents = THEME_ACCENTS[state.theme] || [];
         const colors = THEME_ACCENT_COLORS[state.theme] || {};
 
-        accents.forEach(accentName => {
+        accents.forEach((accentName) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'accent-btn';
             btn.setAttribute('data-accent', accentName);
             btn.style.background = colors[accentName] || ACCENT_COLORS[accentName] || '#888';
             btn.title = accentName;
-            btn.classList.toggle('active', accentName === state.accent);
+            btn.setAttribute('aria-label', accentName);
+            const active = accentName === state.accent;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
             els.accentGrid.appendChild(btn);
         });
     }
@@ -601,41 +852,43 @@
     /* ================================================
        EVENT BINDING
        ================================================ */
+
     function bindEvents() {
         // Search
-        els.searchInput.addEventListener('input', (e) => {
-            handleSearch(e.target.value);
+        els.searchInput.addEventListener('compositionstart', () => { composing = true; });
+        els.searchInput.addEventListener('compositionend', (e) => {
+            composing = false;
+            onSearchInput(e.target.value);
         });
-        els.searchClear.addEventListener('click', () => {
-            clearSearch();
-            els.searchInput.focus();
-        });
-
-        // Emoji click (delegated)
-        els.mainContent.addEventListener('click', (e) => {
-            const btn = e.target.closest('.emoji-btn');
-            if (btn) {
-                const emoji = btn.getAttribute('data-emoji');
-                if (emoji) copyEmoji(emoji, btn);
+        els.searchInput.addEventListener('input', (e) => onSearchInput(e.target.value));
+        els.searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                clearSearch(true);
             }
         });
 
-        // Recent grid also needs delegation (it's inside mainContent, so already covered)
+        els.searchClear.addEventListener('click', () => clearSearch(true));
+
+        // Emoji click (delegated) — covers recent, catalog and search results.
+        els.mainContent.addEventListener('click', (e) => {
+            const btn = e.target.closest('.emoji-btn');
+            if (!btn) return;
+            const emoji = btn.getAttribute('data-emoji');
+            if (emoji) copyEmoji(emoji, btn);
+        });
 
         // Category tabs
         els.categoryTabs.addEventListener('click', (e) => {
             const btn = e.target.closest('.tab-btn');
-            if (btn) {
-                const cat = btn.getAttribute('data-category');
-                if (cat) {
-                    if (els.searchInput.value.trim()) clearSearch();
-                    activateTab(cat);
-                }
-            }
+            if (!btn) return;
+            const cat = btn.getAttribute('data-category');
+            if (!cat) return;
+            if (els.searchInput.value.trim()) clearSearch(false);
+            activateTab(cat);
         });
 
         // Scroll tracking
-        let scrollRAF = null;
         window.addEventListener('scroll', () => {
             if (scrollRAF) cancelAnimationFrame(scrollRAF);
             scrollRAF = requestAnimationFrame(updateActiveTabOnScroll);
@@ -651,59 +904,82 @@
         // Language
         els.langOptions.addEventListener('click', (e) => {
             const btn = e.target.closest('.option-btn');
-            if (btn) {
-                state.lang = btn.getAttribute('data-lang');
-                applyLanguage();
-                // Rebuild tabs tooltips
-                state.emojiData.forEach(cat => {
-                    const tabBtn = $(`.tab-btn[data-category="${cat.id}"]`);
-                    if (tabBtn) tabBtn.title = state.lang === 'ru' ? cat.name_ru : cat.name_en;
-                });
-                renderRecent();
-                updateLangButtons();
-                saveSettings();
-            }
+            if (!btn) return;
+            const lang = btn.getAttribute('data-lang');
+            if (!LANGS.includes(lang) || lang === state.lang) return;
+            state.lang = lang;
+            applyLanguage();
+            buildCategoryTabs();
+            updateSectionTitles();
+            updateLangButtons();
+            renderRecent();
+            saveSettings();
         });
 
         // Theme
         els.themeGrid.addEventListener('click', (e) => {
             const btn = e.target.closest('.theme-btn');
-            if (btn) {
-                state.theme = btn.getAttribute('data-theme');
-                applyTheme();
-                saveSettings();
-            }
+            if (!btn) return;
+            const theme = btn.getAttribute('data-theme');
+            if (!THEMES.includes(theme)) return;
+            state.theme = theme;
+            applyTheme();
+            saveSettings();
         });
 
         // Accent
         els.accentGrid.addEventListener('click', (e) => {
             const btn = e.target.closest('.accent-btn');
-            if (btn) {
-                state.accent = btn.getAttribute('data-accent');
-                els.html.setAttribute('data-accent', state.accent);
-                updateAccentPalette();
-                saveSettings();
-            }
+            if (!btn) return;
+            state.accent = btn.getAttribute('data-accent');
+            els.html.setAttribute('data-accent', state.accent);
+            updateAccentPalette();
+            saveSettings();
         });
 
-        // Keyboard: Escape closes settings
+        // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (!els.settingsOverlay.classList.contains('hidden')) {
-                    closeSettings();
-                }
+            if (e.key === 'Escape' && !els.settingsOverlay.classList.contains('hidden')) {
+                closeSettings();
+                return;
             }
-            // Ctrl/Cmd+K to focus search
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            const typing = e.target instanceof HTMLElement
+                && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'
+                    || e.target.isContentEditable);
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey
+                && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                els.searchInput.focus();
+                els.searchInput.select();
+                return;
+            }
+            if (e.key === '/' && !typing) {
                 e.preventDefault();
                 els.searchInput.focus();
             }
+        });
+
+        // Layout metrics
+        window.addEventListener('resize', () => requestAnimationFrame(syncStickyMetrics));
+        window.addEventListener('orientationchange', () => setTimeout(syncStickyMetrics, 150));
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(() => syncStickyMetrics());
+            [els.header, els.searchWrap, els.categoryTabs].forEach((el) => {
+                if (el) observer.observe(el);
+            });
+        }
+
+        // Never lose the last settings change.
+        window.addEventListener('pagehide', flushSettings);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushSettings();
         });
     }
 
     /* ================================================
        START
        ================================================ */
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
