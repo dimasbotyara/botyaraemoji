@@ -2,7 +2,9 @@
 <html lang="en" data-theme="mocha" data-accent="green">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="botyaraemoji — self-hosted emoji picker with bilingual (EN/RU) search by name and tag.">
+    <meta name="color-scheme" content="dark light">
     <title>botyaraemoji</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>😀</text></svg>">
@@ -12,12 +14,15 @@
         <!-- Header -->
         <header class="header">
             <div class="header-left">
-                <span class="logo-emoji">😀</span>
+                <span class="logo-emoji" aria-hidden="true">😀</span>
                 <h1 class="logo-text">botyaraemoji</h1>
             </div>
             <div class="header-right">
-                <button class="btn-icon" id="settingsToggle" aria-label="Settings">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="btn-icon" id="settingsToggle"
+                        aria-label="Settings" aria-expanded="false"
+                        aria-controls="settingsOverlay" data-i18n-aria="open_settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                         <circle cx="12" cy="12" r="3"></circle>
                         <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
                     </svg>
@@ -26,20 +31,25 @@
         </header>
 
         <!-- Search -->
-        <div class="search-wrap">
+        <div class="search-wrap" role="search">
             <div class="search-box">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
                     <circle cx="11" cy="11" r="8"></circle>
                     <path d="M21 21l-4.35-4.35"></path>
                 </svg>
-                <input type="text" id="searchInput" autocomplete="off" data-i18n-placeholder="search_placeholder">
-                <button class="search-clear hidden" id="searchClear">&times;</button>
+                <label class="sr-only" for="searchInput" data-i18n="search_placeholder">Search emojis</label>
+                <input type="search" id="searchInput" autocomplete="off" spellcheck="false"
+                       enterkeyhint="search" data-i18n-placeholder="search_placeholder">
+                <button type="button" class="search-clear hidden" id="searchClear"
+                        aria-label="Clear search" data-i18n-aria="clear_search">&times;</button>
             </div>
         </div>
 
         <!-- Category tabs -->
-        <nav class="category-tabs" id="categoryTabs">
-            <button class="tab-btn active" data-category="recent" title="">🕐</button>
+        <nav class="category-tabs" id="categoryTabs" aria-label="Categories">
+            <button type="button" class="tab-btn active" data-category="recent" title="Recent">🕐</button>
         </nav>
 
         <!-- Emoji grid -->
@@ -51,66 +61,75 @@
                     <div class="empty-state" data-i18n="no_recent">No recent emojis</div>
                 </div>
             </section>
+
+            <!-- Search results (filled and toggled by app.js) -->
+            <section class="emoji-section hidden" id="section-search">
+                <h2 class="section-title" id="searchTitle" data-i18n="search_results_title">Search results</h2>
+                <div class="emoji-grid emoji-grid-results" id="grid-search"></div>
+                <p class="search-status hidden" id="searchStatus" aria-live="polite"></p>
+            </section>
         </main>
 
         <!-- Toast notification -->
-        <div class="toast" id="toast">
-            <span class="toast-emoji" id="toastEmoji"></span>
+        <div class="toast" id="toast" role="status" aria-live="polite">
+            <span class="toast-emoji" id="toastEmoji" aria-hidden="true"></span>
             <span class="toast-text" data-i18n="copied">Copied!</span>
         </div>
 
         <!-- Settings panel -->
         <div class="settings-overlay hidden" id="settingsOverlay">
-            <div class="settings-panel" id="settingsPanel">
+            <div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true"
+                 aria-labelledby="settingsTitle">
                 <div class="settings-header">
-                    <h2 data-i18n="settings">Settings</h2>
-                    <button class="btn-icon" id="settingsClose">&times;</button>
+                    <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+                    <button type="button" class="btn-icon" id="settingsClose"
+                            aria-label="Close settings" data-i18n-aria="close_settings">&times;</button>
                 </div>
 
                 <div class="settings-body">
                     <!-- Language -->
                     <div class="setting-group">
-                        <label class="setting-label" data-i18n="language">Language</label>
+                        <span class="setting-label" data-i18n="language">Language</span>
                         <div class="setting-options" id="langOptions">
-                            <button class="option-btn" data-lang="ru">Русский</button>
-                            <button class="option-btn" data-lang="en">English</button>
+                            <button type="button" class="option-btn" data-lang="ru" aria-pressed="false">Русский</button>
+                            <button type="button" class="option-btn" data-lang="en" aria-pressed="false">English</button>
                         </div>
                     </div>
 
                     <!-- Theme -->
                     <div class="setting-group">
-                        <label class="setting-label" data-i18n="theme">Theme</label>
+                        <span class="setting-label" data-i18n="theme">Theme</span>
                         <div class="theme-grid" id="themeGrid">
-                            <button class="theme-btn" data-theme="mocha">
-                                <span class="theme-preview mocha-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="mocha" aria-pressed="false">
+                                <span class="theme-preview mocha-preview" aria-hidden="true"></span>
                                 <span>Catppuccin Mocha</span>
                             </button>
-                            <button class="theme-btn" data-theme="macchiato">
-                                <span class="theme-preview macchiato-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="macchiato" aria-pressed="false">
+                                <span class="theme-preview macchiato-preview" aria-hidden="true"></span>
                                 <span>Catppuccin Macchiato</span>
                             </button>
-                            <button class="theme-btn" data-theme="frappe">
-                                <span class="theme-preview frappe-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="frappe" aria-pressed="false">
+                                <span class="theme-preview frappe-preview" aria-hidden="true"></span>
                                 <span>Catppuccin Frappé</span>
                             </button>
-                            <button class="theme-btn" data-theme="latte">
-                                <span class="theme-preview latte-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="latte" aria-pressed="false">
+                                <span class="theme-preview latte-preview" aria-hidden="true"></span>
                                 <span>Catppuccin Latte</span>
                             </button>
-                            <button class="theme-btn" data-theme="nord-dark">
-                                <span class="theme-preview nord-dark-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="nord-dark" aria-pressed="false">
+                                <span class="theme-preview nord-dark-preview" aria-hidden="true"></span>
                                 <span>Nord Dark</span>
                             </button>
-                            <button class="theme-btn" data-theme="nord-light">
-                                <span class="theme-preview nord-light-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="nord-light" aria-pressed="false">
+                                <span class="theme-preview nord-light-preview" aria-hidden="true"></span>
                                 <span>Nord Light</span>
                             </button>
-                            <button class="theme-btn" data-theme="dracula">
-                                <span class="theme-preview dracula-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="dracula" aria-pressed="false">
+                                <span class="theme-preview dracula-preview" aria-hidden="true"></span>
                                 <span>Dracula</span>
                             </button>
-                            <button class="theme-btn" data-theme="rosepine">
-                                <span class="theme-preview rosepine-preview"></span>
+                            <button type="button" class="theme-btn" data-theme="rosepine" aria-pressed="false">
+                                <span class="theme-preview rosepine-preview" aria-hidden="true"></span>
                                 <span>Rosé Pine</span>
                             </button>
                         </div>
@@ -118,13 +137,17 @@
 
                     <!-- Accent color -->
                     <div class="setting-group">
-                        <label class="setting-label" data-i18n="accent_color">Accent Color</label>
+                        <span class="setting-label" data-i18n="accent_color">Accent Color</span>
                         <div class="accent-grid" id="accentGrid"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <noscript>
+        <p style="text-align:center;padding:24px">botyaraemoji needs JavaScript to render the emoji picker.</p>
+    </noscript>
 
     <script src="/static/js/app.js"></script>
 </body>

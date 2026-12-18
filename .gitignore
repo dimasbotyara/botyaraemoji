@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime state (per-client settings, written by the app)
+data/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
