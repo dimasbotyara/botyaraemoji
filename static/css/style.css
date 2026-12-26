@@ -393,13 +393,6 @@ body {
 .logo-emoji {
     font-size: 28px;
     line-height: 1;
-    animation: logoWave 2s ease-in-out infinite;
-}
-
-@keyframes logoWave {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(15deg); }
-    75% { transform: rotate(-10deg); }
 }
 
 .logo-text {
@@ -1104,9 +1097,5 @@ body {
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
         scroll-behavior: auto !important;
-    }
-
-    .logo-emoji {
-        animation: none;
     }
 }

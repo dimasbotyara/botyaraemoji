@@ -178,7 +178,10 @@ class EmojiSearch:
 
     def _term_score(self, entry: Entry, term: str, lang: str,
                     category_hits: set[str]) -> int:
-        """Best score of one query term against one emoji (0 = no match)."""
+        """Best score of one query term against one emoji (0 = no match).
+
+        ``category_hits`` are the categories matched by *this* term only.
+        """
         best = 0
         if entry.category in category_hits:
             best = SCORE_CATEGORY
@@ -283,9 +286,9 @@ class EmojiSearch:
             if not scored:
                 return response
         else:
-            category_hits = set()
-            for term in terms:
-                category_hits |= self._category_matches(term)
+            # A category name satisfies only the term it matched; every other
+            # term still has to match the emoji itself (AND semantics).
+            category_hits = {term: self._category_matches(term) for term in terms}
 
             variants = {t: self._variants(t) for t in terms}
             for entry in self.entries:
@@ -293,8 +296,9 @@ class EmojiSearch:
                 matched_all = True
                 for term in terms:
                     best = 0.0
+                    term_categories = category_hits[term]
                     for variant, weight in variants[term]:
-                        score = self._term_score(entry, variant, lang, category_hits)
+                        score = self._term_score(entry, variant, lang, term_categories)
                         if score * weight > best:
                             best = score * weight
                     if best <= 0:

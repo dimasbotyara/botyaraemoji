@@ -134,6 +134,7 @@
 
     let toastTimeout = null;
     let saveTimeout = null;
+    let settingsHideTimer = null;
     let settingsDirty = false;
     let searchTimer = null;
     let searchController = null;
@@ -256,12 +257,19 @@
     function flushSettings() {
         if (!settingsDirty) return;
         const body = JSON.stringify(settingsPayload());
+        clearTimeout(saveTimeout);
         settingsDirty = false;
         if (navigator.sendBeacon) {
             const blob = new Blob([body], { type: 'application/json' });
             if (navigator.sendBeacon('/api/settings', blob)) return;
         }
-        sendSettings();
+        // sendBeacon unavailable/rejected: fall back to a keepalive fetch.
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            keepalive: true,
+        }).catch((e) => console.warn('Could not save settings:', e));
     }
 
     async function loadEmojis() {
@@ -585,6 +593,13 @@
         state.searchQuery = rawQuery;
 
         if (!query) {
+            // Cancel an in-flight request so its results cannot repopulate the
+            // grid after the view has been reset.
+            if (searchController) {
+                searchController.abort();
+                searchController = null;
+            }
+            searchSeq++;
             resetSearchView();
             return;
         }
@@ -793,6 +808,11 @@
        ================================================ */
 
     function openSettings() {
+        // A close scheduled just before this must not hide the freshly opened panel.
+        if (settingsHideTimer) {
+            clearTimeout(settingsHideTimer);
+            settingsHideTimer = null;
+        }
         els.settingsOverlay.classList.remove('hidden');
         requestAnimationFrame(() => {
             els.settingsOverlay.classList.add('visible');
@@ -807,7 +827,8 @@
     function closeSettings() {
         els.settingsOverlay.classList.remove('visible');
         els.settingsToggle.setAttribute('aria-expanded', 'false');
-        setTimeout(() => {
+        settingsHideTimer = setTimeout(() => {
+            settingsHideTimer = null;
             els.settingsOverlay.classList.add('hidden');
         }, 350);
         els.settingsToggle.focus();
