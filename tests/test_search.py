@@ -97,6 +97,14 @@ class SearchTest(unittest.TestCase):
         self.assertTrue(results)
         self.assertIn("😍", [item["emoji"] for item in results])
 
+    def test_category_name_satisfies_only_its_own_term(self):
+        # A category word must not make the *other* words match as well:
+        # "флаги собака" is an AND query and no flag is a dog.
+        self.assertEqual(self.index.search("флаги собака", lang="ru")["total"], 0)
+        self.assertEqual(self.index.search("flags dog", lang="en")["total"], 0)
+        # A category plus a word that really matches still works.
+        self.assertIn("🐶", self.emojis("животные собака", "ru"))
+
     def test_no_results(self):
         self.assertEqual(self.index.search("zzzqqqxxx")["results"], [])
         self.assertEqual(self.index.search("zzzqqqxxx")["total"], 0)
